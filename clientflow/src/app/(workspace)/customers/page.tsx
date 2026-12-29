@@ -1,4 +1,3 @@
-"use client"
 import { customers } from "@/data/customers";
 import CustomerTable from "@/component/customers/customer-table";
 
