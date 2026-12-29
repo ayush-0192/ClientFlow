@@ -15,6 +15,8 @@ import {
   globalFilteringFeature,
   filterFn_includesString,
   createFilteredRowModel,
+  columnVisibilityFeature,
+  rowSelectionFeature,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
@@ -28,6 +30,8 @@ const features = tableFeatures({
   rowPaginationFeature,
   columnFilteringFeature,
   globalFilteringFeature,
+  rowSelectionFeature,
+  columnVisibilityFeature,
 
   sortedRowModel: createSortedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
@@ -72,6 +76,50 @@ return (
         >
           Clear
         </button>
+      )}
+
+      <details className="relative">
+        <summary className="cursor-pointer rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">
+          Columns
+        </summary>
+
+        <div className="absolute right-0 z-20 mt-2 w-52 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+          <p className="mb-2 text-xs font-semibold uppercase text-slate-500">
+            Toggle columns
+          </p>
+
+          {table.getAllLeafColumns().map((column) => (
+            <label
+              key={column.id}
+              className="flex items-center gap-2 py-2 text-sm text-slate-700"
+            >
+              <input
+                type="checkbox"
+                checked={column.getIsVisible()}
+                disabled={!column.getCanHide()}
+                onChange={column.getToggleVisibilityHandler()}
+              />
+
+                {column.id}
+            </label>
+          ))}
+        </div>
+      </details>
+
+      {/* Row Selection Actions */}
+      {table.getSelectedRowModel().rows.length > 0 && (
+        <div className="flex items-center justify-between border-b border-slate-200 bg-blue-50 px-4 py-3">
+          <span className="p-2 text-sm font-medium text-blue-700">
+            {table.getSelectedRowModel().rows.length} customers selected
+          </span>
+
+          <button
+            onClick={() => table.resetRowSelection()}
+            className="rounded-md border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-600 transition-colors hover:bg-blue-100"
+          >
+            Deselect all
+          </button>
+        </div>
       )}
     </div>
 
@@ -152,7 +200,7 @@ return (
             key={row.id}
             className="transition-colors hover:bg-slate-50"
           >
-            {row.getAllCells().map((cell) => (
+            {row.getVisibleCells().map((cell) => (
               <td
                 key={cell.id}
                 className="whitespace-nowrap px-5 py-4 text-sm text-slate-600"

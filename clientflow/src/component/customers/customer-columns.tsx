@@ -1,12 +1,14 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { Customer } from "@/types/customer";
-import { tableFeatures,rowSortingFeature, createSortedRowModel, sortFns, createPaginatedRowModel, rowPaginationFeature, columnFilteringFeature, globalFilteringFeature, filterFn_includesString, createFilteredRowModel } from "@tanstack/react-table";
+import { tableFeatures,rowSortingFeature, createSortedRowModel, sortFns, createPaginatedRowModel, rowPaginationFeature, columnFilteringFeature, globalFilteringFeature, filterFn_includesString, createFilteredRowModel, columnVisibilityFeature, rowSelectionFeature } from "@tanstack/react-table";
 
 const features = tableFeatures({
   rowSortingFeature,
   rowPaginationFeature,
   columnFilteringFeature,
   globalFilteringFeature,
+  columnVisibilityFeature,
+  rowSelectionFeature,
 
   sortedRowModel: createSortedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
@@ -22,6 +24,33 @@ export const customerColumns: ColumnDef<
   typeof features,
   Customer
 >[] = [
+
+  {
+    id: "select",
+    header: ({ table }) => (
+      <input
+        type="checkbox"
+        aria-label="Select all customers on this page"
+        checked={table.getIsAllPageRowsSelected()}
+        onChange={table.getToggleAllPageRowsSelectedHandler()}
+        className="h-4 w-4 cursor-pointer rounded border-slate-300"
+      />
+    ),
+    cell: ({ row }) => (
+      <input
+        type="checkbox"
+        aria-label={`Select row ${row.id}`}
+        checked={row.getIsSelected()}
+        disabled={!row.getCanSelect()}
+        onChange={row.getToggleSelectedHandler()}
+        className="h-4 w-4 cursor-pointer rounded border-slate-300"
+      />
+    ),
+    enableSorting: false,
+    enableColumnFilter: false,
+    enableGlobalFilter: false,
+    enableHiding: false,
+  },
   {
     accessorKey: "id",
     header: "Customer ID",
