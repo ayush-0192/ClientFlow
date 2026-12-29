@@ -10,6 +10,10 @@ import {
   sortFns,
   rowPaginationFeature,
   createPaginatedRowModel,
+  columnFilteringFeature,
+  globalFilteringFeature,
+  filterFn_includesString,
+  createFilteredRowModel,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
@@ -21,9 +25,17 @@ interface DataTableProps<TData extends RowData> {
 const features = tableFeatures({
   rowSortingFeature,
   rowPaginationFeature,
+  columnFilteringFeature,
+  globalFilteringFeature,
+
   sortedRowModel: createSortedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+
   sortFns,
+  filterFns: {
+    includesString:filterFn_includesString,
+  }
 });
 
 export default function DataTable<TData extends RowData>({
@@ -35,10 +47,30 @@ export default function DataTable<TData extends RowData>({
         columns,
         data,
         enableSortingRemoval: true,
+        globalFilterFn: "includesString",
     });
 
-     return (
+    return (
     <div className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      {/* Global Search */}
+  <div className="flex items-center justify-between border-b border-gray-200 p-4">
+    <input
+      type="text"
+      placeholder="Search customers..."
+      value={table.state.globalFilter ?? ""}
+      onChange={(e) => table.setGlobalFilter(e.target.value)}
+      className="w-full max-w-sm rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-blue-500"
+    />
+
+    {table.state.globalFilter && (
+      <button
+        onClick={() => table.setGlobalFilter("")}
+        className="ml-3 text-sm text-gray-500 hover:text-gray-900"
+      >
+        Clear
+      </button>
+    )}
+  </div>
       <table className="w-full min-w-[900px] border-collapse text-left text-sm">
 
         {/* Header */}
@@ -113,7 +145,7 @@ export default function DataTable<TData extends RowData>({
             onChange={(e) => table.setPageSize(Number(e.target.value))}
             className="rounded-md border px-2 py-1"
           >
-            {[10, 20, 50, 100].map((size) => (
+            {[5, 10, 20, 50, 100].map((size) => (
               <option key={size} value={size}>
                 {size}
               </option>

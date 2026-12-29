@@ -1,13 +1,21 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { Customer } from "@/types/customer";
-import { tableFeatures,rowSortingFeature, createSortedRowModel, sortFns, createPaginatedRowModel, rowPaginationFeature } from "@tanstack/react-table";
+import { tableFeatures,rowSortingFeature, createSortedRowModel, sortFns, createPaginatedRowModel, rowPaginationFeature, columnFilteringFeature, globalFilteringFeature, filterFn_includesString, createFilteredRowModel } from "@tanstack/react-table";
 
 const features = tableFeatures({
   rowSortingFeature,
   rowPaginationFeature,
+  columnFilteringFeature,
+  globalFilteringFeature,
+
   sortedRowModel: createSortedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  
   sortFns,
+  filterFns: {
+      includesString:filterFn_includesString,
+  }
 });
 
 export const customerColumns: ColumnDef<
