@@ -1,8 +1,12 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { Customer } from "@/types/customer";
-import { tableFeatures } from "@tanstack/react-table";
+import { tableFeatures,rowSortingFeature, createSortedRowModel, sortFns } from "@tanstack/react-table";
 
-const features = tableFeatures({});
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+});
 
 export const customerColumns: ColumnDef<
   typeof features,
@@ -11,10 +15,12 @@ export const customerColumns: ColumnDef<
   {
     accessorKey: "id",
     header: "Customer ID",
+    enableSorting: true,
   },
   {
     accessorKey: "name",
     header: "Customer",
+    enableSorting: true,
     cell: ({ row }) => (
       <div className="flex flex-col gap-1">
         <span className="font-semibold text-slate-900">
@@ -29,14 +35,17 @@ export const customerColumns: ColumnDef<
   {
     accessorKey: "company",
     header: "Company",
+    enableSorting: false,
   },
   {
     accessorKey: "phone",
     header: "Phone",
+    enableSorting: true,
   },
   {
     accessorKey: "status",
     header: "Status",
+    enableSorting: true,
     cell: ({ row }) => {
       const status = row.original.status;
 
@@ -58,6 +67,7 @@ export const customerColumns: ColumnDef<
   {
     accessorKey: "revenue",
     header: "Revenue",
+    enableSorting: true,
     cell: ({ getValue }) => (
       <span className="font-medium text-slate-800">
         {new Intl.NumberFormat("en-IN", {
@@ -71,6 +81,7 @@ export const customerColumns: ColumnDef<
   {
     accessorKey: "createdAt",
     header: "Created At",
+    enableSorting: true,
     cell: ({ row }) => (
       <span className="text-slate-600">
         {row.original.createdAt.toLocaleDateString("en-IN")}

@@ -5,14 +5,22 @@ import {
   flexRender,
   type ColumnDef,
   RowData,
+  createSortedRowModel,
+  rowSortingFeature,
+  sortFns,
 } from "@tanstack/react-table";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
 interface DataTableProps<TData extends RowData> {
     columns: ColumnDef<typeof features, TData>[];
     data: TData[];
 }
 
-const features = tableFeatures({});
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+});
 
 export default function DataTable<TData extends RowData>({
     columns,
@@ -21,7 +29,8 @@ export default function DataTable<TData extends RowData>({
     const table = useTable({
         features,
         columns,
-        data
+        data,
+        enableSortingRemoval: true,
     });
 
      return (
@@ -35,12 +44,37 @@ export default function DataTable<TData extends RowData>({
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
-                  className="border-b border-slate-200 px-5 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  className="whitespace-nowrap px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500"
                 >
                   {header.isPlaceholder ? null : (
-                    <table.FlexRender header={header} />
-                  )}
-                </th>
+                    <div
+                      onClick={header.column.getToggleSortingHandler()}
+                      className={`flex items-center gap-2 ${
+                      header.column.getCanSort()
+                      ? "cursor-pointer select-none hover:text-blue-600"
+                      : ""
+                      }`}
+                    >
+                  <table.FlexRender header={header} />
+
+                  {header.column.getCanSort() && (
+                  <>
+                    {header.column.getIsSorted() === "asc" && (
+                      <ArrowUp className="h-4 w-4 text-blue-600" />
+                    )}
+
+                    {header.column.getIsSorted() === "desc" && (
+                      <ArrowDown className="h-4 w-4 text-blue-600" />
+                    )}
+
+                    {!header.column.getIsSorted() && (
+                      <ArrowUpDown className="h-4 w-4 text-slate-400" />
+                    )}
+                  </>
+                )}
+                </div>
+              )}
+            </th>
               ))}
             </tr>
           ))}
