@@ -11,7 +11,7 @@ const features = tableFeatures({
   sortedRowModel: createSortedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
   filteredRowModel: createFilteredRowModel(),
-  
+
   sortFns,
   filterFns: {
       includesString:filterFn_includesString,
@@ -26,11 +26,13 @@ export const customerColumns: ColumnDef<
     accessorKey: "id",
     header: "Customer ID",
     enableSorting: true,
+    filterFn: "includesString",
   },
   {
     accessorKey: "name",
     header: "Customer",
     enableSorting: true,
+    filterFn: "includesString",
     cell: ({ row }) => (
       <div className="flex flex-col gap-1">
         <span className="font-semibold text-slate-900">
@@ -45,17 +47,20 @@ export const customerColumns: ColumnDef<
   {
     accessorKey: "company",
     header: "Company",
-    enableSorting: false,
+    enableSorting: true,
+    filterFn: "includesString",
   },
   {
     accessorKey: "phone",
     header: "Phone",
     enableSorting: true,
+    filterFn: "includesString",
   },
   {
     accessorKey: "status",
     header: "Status",
     enableSorting: true,
+    filterFn: "includesString",
     cell: ({ row }) => {
       const status = row.original.status;
 
@@ -78,6 +83,7 @@ export const customerColumns: ColumnDef<
     accessorKey: "revenue",
     header: "Revenue",
     enableSorting: true,
+    filterFn: "includesString",
     cell: ({ getValue }) => (
       <span className="font-medium text-slate-800">
         {new Intl.NumberFormat("en-IN", {
@@ -92,6 +98,7 @@ export const customerColumns: ColumnDef<
     accessorKey: "createdAt",
     header: "Created At",
     enableSorting: true,
+    filterFn: "includesString",
     cell: ({ row }) => (
       <span className="text-slate-600">
         {row.original.createdAt.toLocaleDateString("en-IN")}

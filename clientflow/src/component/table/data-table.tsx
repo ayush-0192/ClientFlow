@@ -1,4 +1,5 @@
 'use client'
+import { Fragment } from "react";
 import {
   useTable,
   tableFeatures,
@@ -75,25 +76,27 @@ export default function DataTable<TData extends RowData>({
 
         {/* Header */}
         <thead className="bg-slate-50">
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <th
-                  key={header.id}
-                  className="whitespace-nowrap px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500"
-                >
-                  {header.isPlaceholder ? null : (
-                    <div
-                      onClick={header.column.getToggleSortingHandler()}
-                      className={`flex items-center gap-2 ${
-                      header.column.getCanSort()
-                      ? "cursor-pointer select-none hover:text-blue-600"
-                      : ""
-                      }`}
-                    >
-                  <table.FlexRender header={header} />
+  {table.getHeaderGroups().map((headerGroup) => (
+    <>
+      {/* Existing column headers with sorting */}
+      <tr key={headerGroup.id}>
+        {headerGroup.headers.map((header) => (
+          <th
+            key={header.id}
+            className="whitespace-nowrap px-6 py-4 text-left text-xs font-semibold uppercase text-slate-500"
+          >
+            {header.isPlaceholder ? null : (
+              <div
+                onClick={header.column.getToggleSortingHandler()}
+                className={`flex items-center gap-2 ${
+                  header.column.getCanSort()
+                    ? "cursor-pointer select-none hover:text-blue-600"
+                    : ""
+                }`}
+              >
+                <table.FlexRender header={header} />
 
-                  {header.column.getCanSort() && (
+                {header.column.getCanSort() && (
                   <>
                     {header.column.getIsSorted() === "asc" && (
                       <ArrowUp className="h-4 w-4 text-blue-600" />
@@ -108,13 +111,35 @@ export default function DataTable<TData extends RowData>({
                     )}
                   </>
                 )}
-                </div>
-              )}
+              </div>
+            )}
+          </th>
+        ))}
+      </tr>
+
+      {/* Column filtering row */}
+      <tr key={`${headerGroup.id}-filters`} className="bg-white">
+        {headerGroup.headers.map((header) => {
+          const column = header.column;
+
+          return (
+            <th key={header.id} className="px-4 pb-3">
+              {column.getCanFilter() ? (
+                <input
+                  type="text"
+                  placeholder={`Filter ${String(column.id)}...`}
+                  value={(column.getFilterValue() as string) ?? ""}
+                  onChange={(e) => column.setFilterValue(e.target.value)}
+                  className="w-full min-w-20 rounded-md border border-slate-200 px-2 py-1.5 text-xs font-normal outline-none focus:border-blue-500"
+                />
+              ) : null}
             </th>
-              ))}
-            </tr>
-          ))}
-        </thead>
+          );
+        })}
+      </tr>
+    </>
+  ))}
+</thead>
 
         {/* Body */}
         <tbody className="divide-y divide-slate-100">
