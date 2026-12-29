@@ -8,6 +8,8 @@ import {
   createSortedRowModel,
   rowSortingFeature,
   sortFns,
+  rowPaginationFeature,
+  createPaginatedRowModel,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
@@ -18,7 +20,9 @@ interface DataTableProps<TData extends RowData> {
 
 const features = tableFeatures({
   rowSortingFeature,
+  rowPaginationFeature,
   sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
   sortFns,
 });
 
@@ -99,6 +103,63 @@ export default function DataTable<TData extends RowData>({
           ))}
         </tbody>
       </table>
+
+      <div className="flex items-center justify-between border-t px-4 py-3">
+        <div className="flex items-center gap-2 text-sm text-gray-600">
+          <span>Rows per page</span>
+
+          <select
+            value={table.state.pagination.pageSize}
+            onChange={(e) => table.setPageSize(Number(e.target.value))}
+            className="rounded-md border px-2 py-1"
+          >
+            {[10, 20, 50, 100].map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex items-center gap-3 text-sm">
+          <span>
+            Page {table.state.pagination.pageIndex + 1} of{" "}
+            {     table.getPageCount()}
+          </span>
+
+          <button
+            onClick={() => table.firstPage()}
+            disabled={!table.getCanPreviousPage()}
+            className="rounded border px-3 py-1 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            First
+         </button>
+
+          <button
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+            className="rounded border px-3 py-1 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Previous
+          </button>
+
+          <button
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+            className="rounded border px-3 py-1 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+
+          <button
+            onClick={() => table.lastPage()}
+            disabled={!table.getCanLastPage()}
+            className="rounded border px-3 py-1 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Last
+          </button>
+      </div>
+  </div>
     </div>
   );
 }
