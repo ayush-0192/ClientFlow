@@ -10,6 +10,11 @@ interface customerTableProps {
 export default function CustomerTable({
     data
 }: customerTableProps) {
+  
+  const customers = useCustomerStore(
+    (state) => state.customers
+  );
+
   return (
     <DataTable
       columns={customerColumns}
