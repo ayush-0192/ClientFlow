@@ -7,6 +7,6 @@ export interface Customer {
     company: string;
     phone: string;
     status: CustomerStatus;
-    revenue: string;
+    revenue: number;
     createdAt: Date;
 }
