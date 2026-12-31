@@ -1,6 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { Customer } from "@/types/customer";
 import { tableFeatures,rowSortingFeature, createSortedRowModel, sortFns, createPaginatedRowModel, rowPaginationFeature, columnFilteringFeature, globalFilteringFeature, filterFn_includesString, createFilteredRowModel, columnVisibilityFeature, rowSelectionFeature } from "@tanstack/react-table";
+import { Pencil } from "lucide-react";
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -20,12 +21,16 @@ const features = tableFeatures({
   }
 });
 
-export const customerColumns: ColumnDef<
+interface CustomerColumnsProps {
+  onEdit: (customer: Customer) => void;
+}
+
+export const customerColumns = ({onEdit}:CustomerColumnsProps): ColumnDef<
   typeof features,
   Customer
->[] = [
+>[] => [
 
-  {
+ {
     id: "select",
     header: ({ table }) => (
       <input
@@ -51,12 +56,14 @@ export const customerColumns: ColumnDef<
     enableGlobalFilter: false,
     enableHiding: false,
   },
+  
   {
     accessorKey: "id",
     header: "Customer ID",
     enableSorting: true,
     filterFn: "includesString",
   },
+  
   {
     accessorKey: "name",
     header: "Customer",
@@ -73,18 +80,21 @@ export const customerColumns: ColumnDef<
       </div>
     ),
   },
+  
   {
     accessorKey: "company",
     header: "Company",
     enableSorting: true,
     filterFn: "includesString",
   },
+  
   {
     accessorKey: "phone",
     header: "Phone",
     enableSorting: true,
     filterFn: "includesString",
   },
+  
   {
     accessorKey: "status",
     header: "Status",
@@ -108,6 +118,7 @@ export const customerColumns: ColumnDef<
       );
     },
   },
+  
   {
     accessorKey: "revenue",
     header: "Revenue",
@@ -123,6 +134,7 @@ export const customerColumns: ColumnDef<
       </span>
     ),
   },
+  
   {
     accessorKey: "createdAt",
     header: "Created At",
@@ -133,5 +145,26 @@ export const customerColumns: ColumnDef<
         {row.original.createdAt.toLocaleDateString("en-IN")}
       </span>
     ),
+  },
+
+  {
+    id: "actions",
+    header: "Actions",
+    enableSorting: false,
+    enableColumnFilter: false,
+    enableHiding: false,
+
+    cell: ({ row }) => {
+      return (
+        <button
+          type="button"
+          onClick={() => onEdit(row.original)}
+          className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
+          aria-label={`Edit ${row.original.name}`}
+        >
+          <Pencil size={16} />
+        </button>
+      );
+    },
   },
 ];
