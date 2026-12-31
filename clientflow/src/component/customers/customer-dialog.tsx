@@ -1,12 +1,16 @@
+import { Customer } from "@/types/customer";
 import AddCustomerForm from "./add-customer-form";
+import EditCustomerForm from "./edit-customer-form";
 
 interface CustomerDialogProps {
     open: boolean;
     onClose: () => void;
+    customer: Customer | null
 }
 export default function CustomerDialog({
     open,
-    onClose
+    onClose,
+    customer
 }: CustomerDialogProps) {
     if(!open) return null;
 
@@ -30,7 +34,14 @@ export default function CustomerDialog({
                     Add Customer
                 </h2>
 
-                <AddCustomerForm onClose={onClose}/>
+                {customer ? (
+                    <EditCustomerForm
+                        customer={customer}
+                        onClose={onClose}
+                    />
+                    ) : (
+                    <AddCustomerForm onClose={onClose} />
+                )};
 
             </div>
 
